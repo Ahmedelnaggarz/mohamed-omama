@@ -202,7 +202,10 @@ html[lang=en] .brow .lab{font-family:var(--mono);font-size:9px;letter-spacing:.1
 html[lang=ar] .flaps{justify-content:flex-end}
 .flap{width:17px;height:26px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);border-radius:3px;color:#F3EDE2;font-family:var(--mono);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
 .flap.sp{background:transparent;width:7px}
-.status .flap{color:#5BE38E}
+.status .flap,.status .wtile{color:#5BE38E}
+.wtile{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:4px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);color:#F3EDE2;font-family:var(--ar);font-weight:700;font-size:16px;white-space:nowrap;direction:rtl}
+.wtile.flip{animation:flip .07s linear}
+@keyframes flip{50%{transform:scaleY(.15)}}
 @media (max-width:360px){.flap{width:15px;height:24px;font-size:13px}}
 </style>
   <section class="rv" id="boardSec">
@@ -210,12 +213,12 @@ html[lang=ar] .flaps{justify-content:flex-end}
     <h2 class="h2" data-t="hBoard">لوحة الرحلة</h2>
     <div class="board" id="board">
       <div class="board-head"><span>TIBA ROSE · CAIRO</span><span id="clock">--:--</span></div>
-      <div class="brow"><div class="lab" data-t="bFlight">الرحلة</div><div class="flaps" data-f="MO 0601"></div></div>
-      <div class="brow"><div class="lab" data-t="lDate">التاريخ</div><div class="flaps" data-f="WED 06 JAN"></div></div>
-      <div class="brow"><div class="lab" data-t="lBoard">الصعود</div><div class="flaps" data-f="19:00-00:00"></div></div>
-      <div class="brow"><div class="lab" data-t="bTerm">المبنى</div><div class="flaps" data-f="TIBA ROSE"></div></div>
-      <div class="brow"><div class="lab" data-t="lGate">البوابة</div><div class="flaps" data-f="LAROZ HALL"></div></div>
-      <div class="brow status"><div class="lab" data-t="bStatus">الحالة</div><div class="flaps" data-f="ON TIME"></div></div>
+      <div class="brow"><div class="lab" data-t="bFlight">الرحلة</div><div class="flaps" data-f="MO 0601" data-ar="٠٦٠١"></div></div>
+      <div class="brow"><div class="lab" data-t="lDate">التاريخ</div><div class="flaps" data-f="WED 06 JAN" data-ar="الأربعاء ٦ يناير"></div></div>
+      <div class="brow"><div class="lab" data-t="lBoard">الصعود</div><div class="flaps" data-f="19:00-00:00" data-ar="من ٧ م لـ ١٢ ص"></div></div>
+      <div class="brow"><div class="lab" data-t="bTerm">المبنى</div><div class="flaps" data-f="TIBA ROSE" data-ar="فندق طيبة روز"></div></div>
+      <div class="brow"><div class="lab" data-t="lGate">البوابة</div><div class="flaps" data-f="LAROZ HALL" data-ar="قاعة لاروز"></div></div>
+      <div class="brow status"><div class="lab" data-t="bStatus">الحالة</div><div class="flaps" data-f="ON TIME" data-ar="في الموعد"></div></div>
     </div>
   </section>
 
@@ -421,6 +424,7 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
     document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t[el.dataset.ph]);
     document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
     try{ localStorage.setItem('mo-lang',l); }catch(e){}
+    if(typeof buildBoard==='function') buildBoard();
     renderWishes();
   }
   document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l)));
@@ -471,14 +475,26 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
 
   /* ---------------- split-flap ---------------- */
   const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  document.querySelectorAll('.flaps').forEach(el=>[...el.dataset.f].forEach(c=>{ const s=document.createElement('span'); s.className='flap'+(c===' '?' sp':''); s.dataset.c=c; el.appendChild(s); }));
-  function runBoard(){ document.querySelectorAll('.flap').forEach((s,i)=>{ const c=s.dataset.c; if(c===' ') return; let n=8+Math.floor(Math.random()*14)+(i%12);
-    const iv=setInterval(()=>{ if(--n<=0){ s.textContent=c; clearInterval(iv); } else s.textContent=CH[Math.floor(Math.random()*CH.length)]; },55); }); }
+  const FILL=['القاهرة','دبي','جدة','الرياض','باريس','روما','إسطنبول','الدوحة','عمّان','بيروت','لندن','مسقط'];
+  let boardRan=false, timers=[];
+  function buildBoard(){
+    timers.forEach(clearInterval); timers=[];
+    document.querySelectorAll('.flaps').forEach(el=>{ el.innerHTML='';
+      if(lang==='ar'){ const w=document.createElement('span'); w.className='wtile'; w.dataset.c=el.dataset.ar; w.textContent=boardRan?el.dataset.ar:'—'; el.appendChild(w); }
+      else [...el.dataset.f].forEach(c=>{ const s=document.createElement('span'); s.className='flap'+(c===' '?' sp':''); s.dataset.c=c; if(boardRan) s.textContent=c===' '?'':c; el.appendChild(s); });
+    });
+  }
+  function runBoard(){
+    document.querySelectorAll('.flap').forEach((s,i)=>{ const c=s.dataset.c; if(c===' ') return; let n=8+Math.floor(Math.random()*14)+(i%12);
+      const iv=setInterval(()=>{ if(--n<=0){ s.textContent=c; clearInterval(iv); } else s.textContent=CH[Math.floor(Math.random()*CH.length)]; },55); timers.push(iv); });
+    document.querySelectorAll('.wtile').forEach((w,i)=>{ let n=10+i*3;
+      const iv=setInterval(()=>{ w.classList.remove('flip'); void w.offsetWidth; w.classList.add('flip');
+        if(--n<=0){ w.textContent=w.dataset.c; clearInterval(iv); } else w.textContent=FILL[Math.floor(Math.random()*FILL.length)]; },90); timers.push(iv); });
+  }
   function clock(){ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})); document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' CAI'; }
   clock(); setInterval(clock,15000);
 
-  let boardRan=false;
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('in'); if(!boardRan&&e.target.id==='boardSec'){ boardRan=true; setTimeout(runBoard,350); } io.unobserve(e.target); }),{threshold:.2});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('in'); if(!boardRan&&e.target.id==='boardSec'){ setTimeout(()=>{ runBoard(); boardRan=true; },350); } io.unobserve(e.target); }),{threshold:.2});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
   /* ---------------- countdown ---------------- */
