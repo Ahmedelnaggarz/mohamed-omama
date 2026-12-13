@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محمد ✈ أمامة · Mohamed & Omama · 06.01.2027</title>
-<meta name="claude:search" content="A mobile wedding invitation styled as an airline boarding pass that the guest tears open. It shows a split-flap departure board, a countdown, venue and time cards, an add-to-calendar button and a WhatsApp RSVP form. Night-sky navy with cream ticket paper and coral accents, in Arabic and English.">
-<meta name="description" content="Boarding pass to our wedding · بطاقة صعود لفرحنا · Wed 6 Jan 2027 · Tiba Rose Hotel">
+<meta name="claude:search" content="A mobile wedding invitation styled as an airline boarding pass that the guest tears open, with separate Arabic and English versions switched from a toggle at the top. It has background music, a split-flap departure board, a countdown, venue and time cards, add-to-calendar, a WhatsApp RSVP form and a wishes wall. Night-sky navy with cream ticket paper and coral accents.">
+<meta name="description" content="بطاقة صعود لفرحنا · Your boarding pass to our wedding · Wed 6 Jan 2027 · Tiba Rose Hotel">
 <meta name="theme-color" content="#0B1626">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
@@ -23,372 +23,342 @@
   --night:#0B1626; --night2:#13243B; --paper:#F3EDE2; --paper2:#E8DFD0;
   --ink:#0B1626; --muted:#6D7584; --coral:#FF5A36; --sun:#FFC24B; --sky:#7FB2FF;
   --ar:'Cairo',system-ui,sans-serif; --en:'Outfit',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --ui:var(--ar);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--night);color:var(--paper);font-family:var(--ar);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[lang=en]{--ui:var(--en)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--night);color:var(--paper);font-family:var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.locked{overflow:hidden;height:100vh}
-.en{font-family:var(--en);direction:ltr;unicode-bidi:isolate}
-.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.mono{font-family:var(--mono)}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- sky ---------- */
+/* ---------- top bar: language + music ---------- */
+.topbar{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:40;pointer-events:none}
+.lang{pointer-events:auto;display:flex;background:rgba(19,36,59,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #2D4566;border-radius:99px;padding:4px;direction:ltr}
+.lang button{min-width:48px;height:34px;border-radius:99px;font-size:14px;font-weight:700;color:#B9C3D3;transition:background .25s,color .25s}
+.lang button[data-l=ar]{font-family:var(--ar)}
+.lang button[data-l=en]{font-family:var(--en);letter-spacing:.04em}
+.lang button.on{background:var(--paper);color:var(--ink)}
+.music{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-start:18px;z-index:40;width:52px;height:52px;border-radius:50%;background:var(--paper);color:var(--ink);display:none;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.music.show{display:flex}
+.music .bars{display:flex;gap:3px;align-items:flex-end;height:18px}
+.music .bars i{width:3px;background:var(--coral);border-radius:2px;height:5px}
+.music.playing .bars i{animation:eq 1s ease-in-out infinite}
+.music.playing .bars i:nth-child(2){animation-delay:-.3s}.music.playing .bars i:nth-child(3){animation-delay:-.6s}.music.playing .bars i:nth-child(4){animation-delay:-.15s}
+.music .off{display:none;font-size:18px}
+.music:not(.playing) .bars{display:none}.music:not(.playing) .off{display:block}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:0 18px}
-
-/* ---------- INTRO / TEAR ---------- */
-#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px calc(24px + env(safe-area-inset-bottom));transition:opacity .8s ease .9s, visibility 0s 1.7s}
-#intro.gone{opacity:0;visibility:hidden}
-.intro-top{text-align:center;margin-bottom:18px}
-.intro-top .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--sky);opacity:.85}
-.intro-top h1{font-weight:300;font-size:15px;margin-top:6px;opacity:.8}
-
-.pass{width:min(340px,88vw);position:relative;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));transition:transform 1s cubic-bezier(.6,-0.2,.4,1) .35s}
-#intro.torn .pass{transform:translateY(-120vh) rotate(-8deg)}
-.pass-main{background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px 18px;position:relative;
-  -webkit-mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;
-          mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
-.pass-head{display:flex;justify-content:space-between;align-items:center;direction:ltr}
-.airline{font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:.08em}
-.airline i{color:var(--coral);font-style:normal}
-.tag{font-family:var(--mono);font-size:10px;background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:99px;letter-spacing:.12em}
-.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;direction:ltr;margin:22px 0 6px}
-.code{font-family:var(--en);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em}
-.code small{display:block;font-family:var(--ar);font-weight:600;font-size:13px;letter-spacing:0;color:var(--muted);margin-top:6px}
-.route .to{text-align:right}
-.mid{width:86px;height:36px;position:relative}
-.mid svg{width:100%;height:100%;overflow:visible}
-.grid4{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin-top:16px;direction:ltr}
-.f{font-family:var(--mono)}
-.f b{display:block;font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:400}
-.f span{font-size:14px;font-weight:600}
-.f em{display:block;font-family:var(--ar);font-style:normal;font-size:10px;color:var(--muted);direction:rtl;text-align:left}
-.perf{height:0;border-top:2.5px dashed rgba(11,22,38,.28);margin:0 14px;position:relative;z-index:2}
-
-.stub{background:var(--paper2);color:var(--ink);border-radius:0 0 22px 22px;padding:16px 20px 18px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
-  -webkit-mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
-          mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
-  transform-origin:100% 0;transition:transform .25s ease}
-.stub.dragging{transition:none;cursor:grabbing}
-.stub.fall{transition:transform 1.1s cubic-bezier(.5,0,.9,.4),opacity 1.1s;transform:translate(-30px,120vh) rotate(-28deg)!important;opacity:.0}
-.stub-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.barcode{height:44px;flex:1;display:flex;gap:2px;align-items:stretch}
-.barcode i{background:var(--ink);display:block}
-.seat{font-family:var(--mono);text-align:center;font-size:9px;letter-spacing:.14em;color:var(--muted)}
-.seat strong{display:block;font-size:22px;color:var(--coral);letter-spacing:0;font-family:var(--en)}
-.hint{margin-top:22px;text-align:center;font-size:14px;opacity:.9}
-.hint .en{display:block;font-size:11px;letter-spacing:.25em;color:var(--sky);margin-top:4px}
-.hint .arrow{display:inline-block;animation:nudge 1.4s ease-in-out infinite;color:var(--coral);font-size:20px}
-@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-.tear-btn{margin-top:14px;font-size:12px;opacity:.6;text-decoration:underline;text-underline-offset:3px}
-
-/* ---------- MAIN ---------- */
-main{opacity:0;transition:opacity 1s ease .2s}
-main.on{opacity:1}
-section{padding:56px 0 8px}
-.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--coral);direction:ltr;text-align:center}
-.h2{font-weight:600;font-size:24px;text-align:center;margin-top:8px}
-.h2 .en{display:block;font-weight:400;font-size:13px;letter-spacing:.06em;opacity:.55;margin-top:4px}
-
-/* hero */
-.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-top:40px}
-.welcome{font-size:14px;opacity:.75}
-.welcome .who{color:var(--sun);font-weight:600}
-.names{margin:26px 0 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.names .ar{font-family:var(--ar);font-weight:900;font-size:62px;line-height:1.1;color:var(--paper)}
-.names .plane{color:var(--coral);font-size:26px;transform:rotate(-90deg);display:inline-block;margin:-4px 0}
-.names .ennames{font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:.42em;opacity:.6;margin-top:10px;direction:ltr}
-.flight{margin:34px auto 0;width:100%;max-width:380px}
-.flight svg{width:100%;height:auto;overflow:visible}
-.flight .lbl{display:flex;justify-content:space-between;direction:ltr;font-family:var(--mono);font-size:12px;opacity:.75;margin-top:6px}
-.tagline{margin-top:26px;font-size:17px;font-weight:300}
-.tagline .en{display:block;font-size:12px;opacity:.55;letter-spacing:.12em;margin-top:6px}
-.scroll{margin-top:34px;font-family:var(--mono);font-size:10px;letter-spacing:.35em;opacity:.45;direction:ltr}
-
-/* departure board */
-.board{margin-top:22px;background:#060D17;border-radius:16px;padding:14px 10px;border:1px solid #1C2D45;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
-.board-head{display:flex;justify-content:space-between;direction:ltr;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--sun);padding:0 6px 10px;border-bottom:1px solid #1C2D45;margin-bottom:10px}
-.brow{display:grid;grid-template-columns:78px 1fr;align-items:center;direction:ltr;padding:7px 4px}
-.brow .lab{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:#8796AD;line-height:1.35}
-.brow .lab em{display:block;font-family:var(--ar);font-style:normal;font-size:11px;letter-spacing:0;color:#B9C3D3}
-.flaps{display:flex;gap:2px;flex-wrap:nowrap;overflow:hidden}
-.flap{width:17px;height:26px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);border-radius:3px;color:#F3EDE2;font-family:var(--mono);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
-.flap.sp{background:transparent;width:7px}
-.status .flap{color:#5BE38E}
-@media (max-width:360px){.flap{width:15px;height:24px;font-size:13px}}
-
-/* countdown */
-.cd{display:flex;justify-content:center;gap:10px;direction:ltr;margin-top:22px}
-.cd .u{text-align:center}
-.cd .dg{display:flex;gap:3px}
-.cd .dg span{width:32px;height:48px;border-radius:6px;background:linear-gradient(var(--paper) 0 49%,#D9CFBF 49% 51%,var(--paper2) 51%);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:28px;display:flex;align-items:center;justify-content:center}
-.cd small{display:block;margin-top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.2em;opacity:.6}
-.cd small em{display:block;font-family:var(--ar);font-style:normal;font-size:11px;letter-spacing:0;margin-top:2px}
-.cd .colon{font-family:var(--mono);font-size:26px;opacity:.4;padding-top:8px}
-
-/* info cards */
-.cards{display:grid;gap:12px;margin-top:22px}
-.card{background:var(--night2);border:1px solid #223652;border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center}
-.card .ic{width:44px;height:44px;border-radius:12px;background:rgba(255,90,54,.12);display:flex;align-items:center;justify-content:center;flex:none;color:var(--coral)}
-.card .t small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;opacity:.55;direction:ltr;text-align:right}
-.card .t strong{display:block;font-size:17px;font-weight:600;margin-top:2px}
-.card .t .en{display:block;font-size:12px;opacity:.6;margin-top:1px;text-align:right}
-.times{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px;direction:ltr}
-.times .tm{font-family:var(--en);font-weight:700;font-size:26px;letter-spacing:-.02em;white-space:nowrap}
-.times .tm small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--muted);font-weight:400}
-.times .tm em{display:block;font-family:var(--ar);font-style:normal;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
-.times .r{text-align:right}
-.times .dur{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;padding:0 8px}
-.times .dur::before{content:"";display:block;width:56px;border-top:2px dotted #B9AE9C;margin:0 auto 6px}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 12px;border-radius:14px;font-weight:600;font-size:14px;text-align:center;line-height:1.2}
-.btn .en{display:block;font-size:10px;font-weight:400;opacity:.7;letter-spacing:.08em}
-.btn-c{background:var(--coral);color:#fff}
-.btn-o{border:1.5px solid #2D4566;color:var(--paper)}
-.cal-menu{display:none;margin-top:10px;gap:8px;grid-template-columns:1fr 1fr}
-.cal-menu.open{display:grid}
-.cal-menu a{font-size:13px;padding:11px;border-radius:12px;background:var(--night2);border:1px solid #223652;text-align:center}
-
-/* check-in */
-.checkin{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:22px;padding:20px}
-.fld{margin-bottom:16px}
-.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.fld label .en{font-weight:400;font-size:11px;color:var(--muted);margin-inline-start:6px}
-.fld input{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid #D5CBB9;background:#fff;color:var(--ink);outline:none}
-.fld input:focus{border-color:var(--coral)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button{padding:12px 8px;border-radius:12px;border:1.5px solid #D5CBB9;font-size:14px;font-weight:600;color:var(--ink);background:#fff;line-height:1.25}
-.seg button .en{display:block;font-size:10px;font-weight:400;color:var(--muted)}
-.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.seg button.on .en{color:#9FB0C8}
-.stepper{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #D5CBB9;border-radius:12px;background:#fff;padding:6px;direction:ltr}
-.stepper button{width:40px;height:40px;border-radius:9px;background:var(--paper);font-size:22px;color:var(--ink)}
-.stepper output{font-family:var(--mono);font-size:20px;font-weight:600}
-.send{width:100%;margin-top:6px;padding:16px;border-radius:14px;background:#1FAF5A;color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
-.send .en{font-weight:400;font-size:11px;opacity:.85;display:block}
-.err{color:var(--coral);font-size:12px;margin-top:6px;display:none}
-.err.show{display:block}
-
-
-/* wishes */
-.wform{margin-top:22px;background:var(--night2);border:1px solid #223652;border-radius:22px;padding:20px}
-.wform label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.wform label .en{font-weight:400;font-size:11px;opacity:.6;margin-inline-start:6px}
-.wform input,.wform textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid #2D4566;background:#0B1626;color:var(--paper);outline:none;margin-bottom:14px}
-.wform textarea{min-height:96px;resize:vertical;line-height:1.6}
-.wform input:focus,.wform textarea:focus{border-color:var(--coral)}
-.wform .cnt{font-family:var(--mono);font-size:10px;opacity:.5;text-align:left;margin:-10px 0 12px;direction:ltr}
-.wsend{width:100%;padding:15px;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:16px}
-.wsend .en{display:block;font-weight:400;font-size:11px;opacity:.85}
-.wsend:disabled{opacity:.6}
-.wmsg{font-size:13px;margin-top:10px;text-align:center;min-height:1em}
-.wlist{display:grid;gap:12px;margin-top:20px}
-.wish{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px 18px;position:relative;animation:pop .5s ease}
-.wish::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:14px;background:radial-gradient(circle 5px at 0 50%,var(--night) 98%,#0000) 0 0/14px 18px repeat-y}
-.wish p{font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.wish .by{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700;font-size:13px;color:var(--coral)}
-.wish .by time{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--muted);direction:ltr}
-.wempty{text-align:center;opacity:.55;font-size:14px;padding:20px 0}
-.wcount{text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.2em;opacity:.6;margin-top:22px;direction:ltr}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-
-/* footer */
-footer{padding:64px 0 calc(48px + env(safe-area-inset-bottom));text-align:center}
-.bye{font-size:20px;font-weight:300}
-.bye .en{display:block;font-size:12px;letter-spacing:.2em;opacity:.55;margin-top:6px}
-.sign{font-family:var(--ar);font-weight:800;font-size:28px;color:var(--sun);margin-top:18px}
-.foot-bar{margin:28px auto 0;max-width:260px;height:38px;display:flex;gap:2px;opacity:.35}
-.foot-bar i{background:var(--paper)}
-
-.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
-.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body class="locked">
 <canvas id="stars"></canvas>
 
-<!-- ============ INTRO : TEAR THE TICKET ============ -->
-<div id="intro" aria-label="Boarding pass">
+<div class="topbar">
+  <div class="lang" role="group" aria-label="Language">
+    <button data-l="ar" class="on">عربي</button>
+    <button data-l="en">EN</button>
+  </div>
+</div>
+<button class="music" id="musicBtn" aria-label="Music"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="off">♪</span></button>
+<audio id="song" src="music.mp3" preload="auto" loop></audio>
+
+<!-- ================= INTRO ================= -->
+<style>
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px calc(24px + env(safe-area-inset-bottom));transition:opacity .8s ease .9s,visibility 0s 1.7s}
+#intro.gone{opacity:0;visibility:hidden}
+.intro-top{text-align:center;margin-bottom:18px}
+.intro-top .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--sky);direction:ltr}
+.intro-top h1{font-weight:400;font-size:16px;margin-top:6px;opacity:.85}
+.pass{width:min(340px,88vw);position:relative;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45));transition:transform 1s cubic-bezier(.6,-.2,.4,1) .35s}
+#intro.torn .pass{transform:translateY(-120vh) rotate(-8deg)}
+.pass-main{background:var(--paper);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 20px 18px;
+  -webkit-mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 12px at 0 100%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 100%,#0000 98%,#000) right/51% 100% no-repeat}
+.pass-head{display:flex;justify-content:space-between;align-items:center;direction:ltr}
+.airline{font-family:var(--en);font-weight:700;font-size:13px;letter-spacing:.08em}
+.airline i{color:var(--coral);font-style:normal}
+.tag{font-family:var(--mono);font-size:10px;background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:99px;letter-spacing:.12em}
+.route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;direction:ltr;margin:22px 0 6px}
+.code{font-family:var(--en);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em}
+.code small{display:block;font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:0;color:var(--muted);margin-top:6px}
+.route .to{text-align:right}
+.mid{width:86px;height:36px}.mid svg{width:100%;height:100%;overflow:visible}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin-top:16px}
+.f b{display:block;font-size:10px;color:var(--muted);font-weight:600}
+html[lang=en] .f b{font-family:var(--mono);font-size:9px;letter-spacing:.14em;font-weight:400;text-transform:uppercase}
+.f span{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=en] .f span{font-family:var(--mono);font-weight:600}
+.f.wide{grid-column:span 3}
+.perf{border-top:2.5px dashed rgba(11,22,38,.28);margin:0 14px}
+.stub{background:var(--paper2);color:var(--ink);border-radius:0 0 22px 22px;padding:16px 20px 18px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transform-origin:100% 0;transition:transform .25s ease;
+  -webkit-mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 12px at 0 0,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 0,#0000 98%,#000) right/51% 100% no-repeat}
+.stub.dragging{transition:none;cursor:grabbing}
+.stub.fall{transition:transform 1.1s cubic-bezier(.5,0,.9,.4),opacity 1.1s;transform:translate(-30px,120vh) rotate(-28deg)!important;opacity:0}
+.stub-row{display:flex;justify-content:space-between;align-items:center;gap:12px;direction:ltr}
+.barcode{height:44px;flex:1;display:flex;gap:2px;align-items:stretch}
+.barcode i{background:var(--ink)}
+.seat{text-align:center;font-size:10px;color:var(--muted);font-weight:600}
+.seat strong{display:block;font-size:22px;color:var(--coral);font-family:var(--en);font-weight:800}
+.hint{margin-top:22px;text-align:center;font-size:15px}
+.hint .arrow{display:block;animation:nudge 1.4s ease-in-out infinite;color:var(--coral);font-size:22px}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.tear-btn{margin-top:12px;font-size:13px;opacity:.65;text-decoration:underline;text-underline-offset:3px}
+</style>
+<div id="intro">
   <div class="intro-top">
     <div class="k">BOARDING PASS</div>
-    <h1>بطاقة صعود لرحلة العمر</h1>
+    <h1 data-t="introTitle">بطاقة صعود لرحلة العمر</h1>
   </div>
-
-  <div class="pass" id="pass">
+  <div class="pass">
     <div class="pass-main">
-      <div class="pass-head">
-        <div class="airline">M<i>✈</i>O AIRWAYS</div>
-        <div class="tag">MO 0601</div>
-      </div>
+      <div class="pass-head"><div class="airline">M<i>✈</i>O AIRWAYS</div><div class="tag">MO 0601</div></div>
       <div class="route">
-        <div class="code">MHD<small>محمد</small></div>
+        <div class="code">MHD<small data-t="groom">محمد</small></div>
         <div class="mid"><svg viewBox="0 0 86 36"><path d="M4 30 Q43 -6 82 30" fill="none" stroke="#B9AE9C" stroke-width="1.6" stroke-dasharray="3 4"/><text x="43" y="14" text-anchor="middle" font-size="14" fill="#FF5A36">✈</text></svg></div>
-        <div class="code to">OMA<small>أمامة</small></div>
+        <div class="code to">OMA<small data-t="bride">أمامة</small></div>
       </div>
-      <div class="grid4">
-        <div class="f"><b>DATE</b><span>06 JAN 27</span><em>الأربعاء</em></div>
-        <div class="f"><b>BOARDING</b><span>19:00</span><em>٧ مساءً</em></div>
-        <div class="f"><b>GATE</b><span>LAROZ</span><em>قاعة لاروز</em></div>
-        <div class="f" style="grid-column:span 3"><b>PASSENGER</b><span id="paxEn">OUR DEAR GUEST</span><em id="paxAr">ضيفنا العزيز</em></div>
+      <div class="pgrid">
+        <div class="f"><b data-t="lDate">التاريخ</b><span data-t="vDate">٦ يناير</span></div>
+        <div class="f"><b data-t="lBoard">الصعود</b><span data-t="vBoard">٧:٠٠ م</span></div>
+        <div class="f"><b data-t="lGate">البوابة</b><span data-t="vGate">قاعة لاروز</span></div>
+        <div class="f wide"><b data-t="lPax">الراكب</b><span id="pax" data-t="guest">ضيفنا العزيز</span></div>
       </div>
     </div>
     <div class="perf"></div>
     <div class="stub" id="stub">
       <div class="stub-row">
         <div class="barcode" id="bc1"></div>
-        <div class="seat">SEAT<strong>♥ 1A</strong>محجوز لك</div>
+        <div class="seat"><span data-t="lSeat">مقعدك</span><strong>1A ♥</strong><span data-t="vSeat">محجوز لك</span></div>
       </div>
     </div>
   </div>
-
-  <div class="hint">
-    <span class="arrow">↓</span><br>
-    اسحب الكعب لتحت وقطّع التذكرة
-    <span class="en">TEAR TO BOARD</span>
-  </div>
-  <button class="tear-btn" id="tapTear">أو اضغط هنا · or tap</button>
+  <div class="hint"><span class="arrow">↓</span><span data-t="hint">اسحب الكعب لتحت وقطّع التذكرة</span></div>
+  <button class="tear-btn" id="tapTear" data-t="tap">أو اضغط هنا</button>
 </div>
 
-<!-- ============ MAIN ============ -->
+<!-- ================= MAIN ================= -->
+<style>
+main{opacity:0;transition:opacity 1s ease .2s}
+main.on{opacity:1}
+section{padding:60px 0 8px}
+.eyebrow{font-size:12px;font-weight:700;color:var(--coral);text-align:center}
+html[lang=en] .eyebrow{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.3em;text-transform:uppercase}
+.h2{font-weight:800;font-size:28px;text-align:center;margin-top:6px;line-height:1.25}
+html[lang=en] .h2{font-weight:700;letter-spacing:-.01em}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-top:70px}
+.welcome{font-size:15px;opacity:.8}
+.welcome b{color:var(--sun)}
+.names{margin:26px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.names .n{font-weight:900;font-size:64px;line-height:1.1}
+html[lang=en] .names .n{font-weight:800;font-size:60px;letter-spacing:-.03em}
+.names .plane{color:var(--coral);font-size:26px;transform:rotate(-90deg);display:inline-block}
+html[lang=ar] .names .plane{transform:rotate(90deg)}
+.flight{margin:30px auto 0;width:100%;max-width:380px}
+.flight svg{width:100%;height:auto;overflow:visible}
+.flight .lbl{display:flex;justify-content:space-between;direction:ltr;font-family:var(--mono);font-size:12px;opacity:.75;margin-top:6px}
+.tagline{margin-top:24px;font-size:18px;font-weight:400}
+.scroll{margin-top:30px;font-size:12px;opacity:.5}
+</style>
 <main id="main">
 <div class="wrap">
 
-  <!-- HERO -->
   <section class="hero">
-    <p class="welcome">أهلاً بيك على متن رحلتنا يا <span class="who" id="heroName">ضيفنا العزيز</span></p>
+    <p class="welcome"><span data-t="welcome">أهلاً بيك على متن رحلتنا يا</span> <b id="heroName" data-t="guest">ضيفنا العزيز</b></p>
     <div class="names">
-      <span class="ar">محمد</span>
+      <span class="n" data-t="groom">محمد</span>
       <span class="plane">✈</span>
-      <span class="ar">أمامة</span>
-      <span class="ennames">MOHAMED &amp; OMAMA</span>
+      <span class="n" data-t="bride">أمامة</span>
     </div>
     <div class="flight">
       <svg viewBox="0 0 380 120" aria-hidden="true">
-        <path id="fp" d="M20 100 C 110 -10, 270 -10, 360 100" fill="none" stroke="rgba(243,237,226,.18)" stroke-width="2" stroke-dasharray="4 7"/>
+        <path d="M20 100 C 110 -10, 270 -10, 360 100" fill="none" stroke="rgba(243,237,226,.18)" stroke-width="2" stroke-dasharray="4 7"/>
         <path id="fpDraw" d="M20 100 C 110 -10, 270 -10, 360 100" fill="none" stroke="#FF5A36" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="20" cy="100" r="5" fill="#F3EDE2"/>
-        <circle cx="360" cy="100" r="5" fill="#FFC24B"/>
-        <g id="planeG"><text font-size="20" fill="#F3EDE2" text-anchor="middle" dominant-baseline="central">✈</text></g>
+        <circle cx="20" cy="100" r="5" fill="#F3EDE2"/><circle cx="360" cy="100" r="5" fill="#FFC24B"/>
+        <g id="planeG" transform="translate(20 100)"><text font-size="20" fill="#F3EDE2" text-anchor="middle" dominant-baseline="central">✈</text></g>
       </svg>
       <div class="lbl"><span>MHD · 19:00</span><span>OMA · ∞</span></div>
     </div>
-    <p class="tagline">رحلة واحدة… ووجهة اسمها "للأبد"<span class="en">ONE FLIGHT · DESTINATION: FOREVER</span></p>
-    <div class="scroll">SCROLL ↓</div>
+    <p class="tagline" data-t="tagline">رحلة واحدة… ووجهتها "للأبد"</p>
+    <div class="scroll" data-t="scroll">انزل لتحت ↓</div>
   </section>
 
-  <!-- DEPARTURE BOARD -->
-  <section class="rv">
-    <div class="eyebrow">DEPARTURES</div>
-    <h2 class="h2">لوحة المغادرة<span class="en">Flight information</span></h2>
+<style>
+.board{margin-top:22px;background:#060D17;border-radius:16px;padding:14px 10px;border:1px solid #1C2D45;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.board-head{display:flex;justify-content:space-between;direction:ltr;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--sun);padding:0 6px 10px;border-bottom:1px solid #1C2D45;margin-bottom:10px}
+.brow{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;padding:7px 4px;gap:6px}
+.brow .lab{font-size:12px;font-weight:600;color:#B9C3D3}
+html[lang=en] .brow .lab{font-family:var(--mono);font-size:9px;letter-spacing:.12em;font-weight:400;color:#8796AD;text-transform:uppercase}
+.flaps{display:flex;gap:2px;overflow:hidden;direction:ltr}
+html[lang=ar] .flaps{justify-content:flex-end}
+.flap{width:17px;height:26px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);border-radius:3px;color:#F3EDE2;font-family:var(--mono);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.flap.sp{background:transparent;width:7px}
+.status .flap{color:#5BE38E}
+@media (max-width:360px){.flap{width:15px;height:24px;font-size:13px}}
+</style>
+  <section class="rv" id="boardSec">
+    <div class="eyebrow" data-t="ebBoard">المغادرة</div>
+    <h2 class="h2" data-t="hBoard">لوحة الرحلة</h2>
     <div class="board" id="board">
       <div class="board-head"><span>TIBA ROSE · CAIRO</span><span id="clock">--:--</span></div>
-      <div class="brow"><div class="lab">FLIGHT<em>الرحلة</em></div><div class="flaps" data-t="MO 0601"></div></div>
-      <div class="brow"><div class="lab">DATE<em>التاريخ</em></div><div class="flaps" data-t="WED 06 JAN"></div></div>
-      <div class="brow"><div class="lab">BOARD<em>الصعود</em></div><div class="flaps" data-t="19:00-00:00"></div></div>
-      <div class="brow"><div class="lab">TERMINAL<em>المبنى</em></div><div class="flaps" data-t="TIBA ROSE"></div></div>
-      <div class="brow"><div class="lab">GATE<em>البوابة</em></div><div class="flaps" data-t="LAROZ HALL"></div></div>
-      <div class="brow status"><div class="lab">STATUS<em>الحالة</em></div><div class="flaps" data-t="ON TIME"></div></div>
+      <div class="brow"><div class="lab" data-t="bFlight">الرحلة</div><div class="flaps" data-f="MO 0601"></div></div>
+      <div class="brow"><div class="lab" data-t="lDate">التاريخ</div><div class="flaps" data-f="WED 06 JAN"></div></div>
+      <div class="brow"><div class="lab" data-t="lBoard">الصعود</div><div class="flaps" data-f="19:00-00:00"></div></div>
+      <div class="brow"><div class="lab" data-t="bTerm">المبنى</div><div class="flaps" data-f="TIBA ROSE"></div></div>
+      <div class="brow"><div class="lab" data-t="lGate">البوابة</div><div class="flaps" data-f="LAROZ HALL"></div></div>
+      <div class="brow status"><div class="lab" data-t="bStatus">الحالة</div><div class="flaps" data-f="ON TIME"></div></div>
     </div>
   </section>
 
-  <!-- COUNTDOWN -->
+<style>
+.cd{display:flex;justify-content:center;gap:8px;direction:ltr;margin-top:22px}
+.cd .u{text-align:center}
+.cd .dg{display:flex;gap:3px}
+.cd .dg span{width:32px;height:48px;border-radius:6px;background:linear-gradient(var(--paper) 0 49%,#D9CFBF 49% 51%,var(--paper2) 51%);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:28px;display:flex;align-items:center;justify-content:center}
+.cd small{display:block;margin-top:8px;font-size:12px;font-weight:600;opacity:.7}
+html[lang=en] .cd small{font-family:var(--mono);font-size:9px;letter-spacing:.2em;font-weight:400;text-transform:uppercase}
+.cd .colon{font-family:var(--mono);font-size:26px;opacity:.4;padding-top:8px}
+</style>
   <section class="rv">
-    <div class="eyebrow">TIME TO BOARDING</div>
-    <h2 class="h2">فاضل على الإقلاع<span class="en">Departure in</span></h2>
-    <div class="cd" id="cd">
-      <div class="u"><div class="dg" id="cdD"><span>0</span><span>0</span></div><small>DAYS<em>يوم</em></small></div>
-      <div class="colon">:</div>
-      <div class="u"><div class="dg" id="cdH"><span>0</span><span>0</span></div><small>HRS<em>ساعة</em></small></div>
-      <div class="colon">:</div>
-      <div class="u"><div class="dg" id="cdM"><span>0</span><span>0</span></div><small>MIN<em>دقيقة</em></small></div>
-      <div class="colon">:</div>
-      <div class="u"><div class="dg" id="cdS"><span>0</span><span>0</span></div><small>SEC<em>ثانية</em></small></div>
+    <div class="eyebrow" data-t="ebCd">العد التنازلي</div>
+    <h2 class="h2" data-t="hCd">فاضل على الإقلاع</h2>
+    <div class="cd">
+      <div class="u"><div class="dg" id="cdD"><span>0</span><span>0</span></div><small data-t="uD">يوم</small></div><div class="colon">:</div>
+      <div class="u"><div class="dg" id="cdH"><span>0</span><span>0</span></div><small data-t="uH">ساعة</small></div><div class="colon">:</div>
+      <div class="u"><div class="dg" id="cdM"><span>0</span><span>0</span></div><small data-t="uM">دقيقة</small></div><div class="colon">:</div>
+      <div class="u"><div class="dg" id="cdS"><span>0</span><span>0</span></div><small data-t="uS">ثانية</small></div>
     </div>
   </section>
 
-  <!-- WHERE & WHEN -->
+<style>
+.cards{display:grid;gap:12px;margin-top:22px}
+.times{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px}
+.times .tm{font-weight:800;font-size:26px;white-space:nowrap}
+html[lang=en] .times .tm{font-family:var(--en)}
+.times .tm small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.times .r{text-align:end}
+.times .dur{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;padding:0 8px}
+.times .dur::before{content:"";display:block;width:48px;border-top:2px dotted #B9AE9C;margin:0 auto 6px}
+.card{background:var(--night2);border:1px solid #223652;border-radius:18px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.card .ic{width:44px;height:44px;border-radius:12px;background:rgba(255,90,54,.12);display:flex;align-items:center;justify-content:center;flex:none;color:var(--coral)}
+.card small{display:block;font-size:12px;opacity:.6;font-weight:600}
+.card strong{display:block;font-size:18px;font-weight:700;margin-top:1px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px;border-radius:14px;font-weight:700;font-size:15px;text-align:center}
+.btn-c{background:var(--coral);color:#fff}
+.btn-o{border:1.5px solid #2D4566}
+.cal-menu{display:none;margin-top:10px;gap:8px;grid-template-columns:1fr 1fr}
+.cal-menu.open{display:grid}
+.cal-menu a{font-size:14px;padding:12px;border-radius:12px;background:var(--night2);border:1px solid #223652;text-align:center}
+</style>
   <section class="rv">
-    <div class="eyebrow">GATE INFO</div>
-    <h2 class="h2">الميعاد والمكان<span class="en">When &amp; where</span></h2>
+    <div class="eyebrow" data-t="ebWhere">معلومات البوابة</div>
+    <h2 class="h2" data-t="hWhere">الميعاد والمكان</h2>
     <div class="cards">
       <div class="times">
-        <div class="tm"><small>BOARDING</small>7:00 PM<em>الاستقبال</em></div>
-        <div class="dur">5H</div>
-        <div class="tm r"><small>LANDING</small>12:00 AM<em>ختام السهرة</em></div>
+        <div class="tm"><small data-t="tFrom">الاستقبال</small><span data-t="tStart">٧:٠٠ م</span></div>
+        <div class="dur" data-t="tDur">٥ ساعات</div>
+        <div class="tm r"><small data-t="tTo">ختام السهرة</small><span data-t="tEnd">١٢:٠٠ ص</span></div>
       </div>
-      <div class="card">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
-        <div class="t"><small>DATE</small><strong>الأربعاء ٦ يناير ٢٠٢٧</strong><span class="en">Wednesday, 6 January 2027</span></div>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
-        <div class="t"><small>TERMINAL</small><strong>فندق طيبة روز</strong><span class="en">Tiba Rose Hotel</span></div>
-      </div>
-      <div class="card">
-        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M14 12h.01"/></svg></div>
-        <div class="t"><small>GATE</small><strong>قاعة لاروز</strong><span class="en">Laroz Hall</span></div>
-      </div>
+      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <div><small data-t="lDate">التاريخ</small><strong data-t="fullDate">الأربعاء ٦ يناير ٢٠٢٧</strong></div></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></div>
+        <div><small data-t="bTerm">المبنى</small><strong data-t="hotel">فندق طيبة روز</strong></div></div>
+      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M14 12h.01"/></svg></div>
+        <div><small data-t="lGate">البوابة</small><strong data-t="vGate">قاعة لاروز</strong></div></div>
     </div>
     <div class="btns">
-      <a class="btn btn-c" href="https://maps.app.goo.gl/kfH9oEVd92kxz7X76" target="_blank" rel="noopener"><span>📍 اللوكيشن<span class="en">GET DIRECTIONS</span></span></a>
-      <button class="btn btn-o" id="calBtn"><span>🗓️ ضيفه للتقويم<span class="en">ADD TO CALENDAR</span></span></button>
+      <a class="btn btn-c" href="https://maps.app.goo.gl/kfH9oEVd92kxz7X76" target="_blank" rel="noopener">📍 <span data-t="bMap">اللوكيشن</span></a>
+      <button class="btn btn-o" id="calBtn">🗓️ <span data-t="bCal">ضيفه للتقويم</span></button>
     </div>
-    <div class="cal-menu" id="calMenu">
-      <a id="gcal" target="_blank" rel="noopener">Google Calendar</a>
-      <a id="ics" download="Mohamed-Omama-Wedding.ics">Apple / Outlook</a>
-    </div>
+    <div class="cal-menu" id="calMenu"><a id="gcal" target="_blank" rel="noopener">Google Calendar</a><a id="ics" download="Mohamed-Omama-Wedding.ics">Apple / Outlook</a></div>
   </section>
 
-  <!-- CHECK-IN / RSVP -->
+<style>
+.panel{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:22px;padding:20px}
+.fld{margin-bottom:16px}
+.fld label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid #D5CBB9;background:#fff;color:var(--ink);outline:none}
+.fld textarea{min-height:96px;resize:vertical;line-height:1.6}
+.fld input:focus,.fld textarea:focus{border-color:var(--coral)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{min-height:48px;padding:10px 8px;border-radius:12px;border:1.5px solid #D5CBB9;font-size:15px;font-weight:700;color:var(--ink);background:#fff}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.stepper{display:flex;align-items:center;justify-content:space-between;border:1.5px solid #D5CBB9;border-radius:12px;background:#fff;padding:6px;direction:ltr}
+.stepper button{width:44px;height:44px;border-radius:9px;background:var(--paper);font-size:22px;color:var(--ink)}
+.stepper output{font-family:var(--mono);font-size:20px;font-weight:600}
+.send{width:100%;min-height:54px;padding:14px;border-radius:14px;background:#1FAF5A;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.err{color:#D9381E;font-size:13px;margin-top:6px;display:none}.err.show{display:block}
+</style>
   <section class="rv">
-    <div class="eyebrow">ONLINE CHECK-IN</div>
-    <h2 class="h2">أكّد حضورك<span class="en">Confirm your attendance</span></h2>
-    <div class="checkin">
+    <div class="eyebrow" data-t="ebRsvp">تسجيل الوصول</div>
+    <h2 class="h2" data-t="hRsvp">أكّد حضورك</h2>
+    <div class="panel">
       <div class="fld">
-        <label for="gName">اسمك <span class="en">Your name</span></label>
-        <input id="gName" type="text" autocomplete="name" placeholder="اكتب اسمك · Your name">
-        <div class="err" id="errName">من فضلك اكتب اسمك · Please enter your name</div>
+        <label for="gName" data-t="fName">اسمك</label>
+        <input id="gName" type="text" maxlength="40" autocomplete="name" data-ph="phName" placeholder="اكتب اسمك">
+        <div class="err" id="errName" data-t="errName">من فضلك اكتب اسمك</div>
       </div>
       <div class="fld">
-        <label>هتشرفنا؟ <span class="en">Will you join us?</span></label>
-        <div class="seg" id="att">
-          <button type="button" class="on" data-v="yes">✈ أكيد جاي<span class="en">I'll be there</span></button>
-          <button type="button" data-v="no">مش هقدر<span class="en">Can't make it</span></button>
-        </div>
+        <label data-t="fAtt">هتشرفنا؟</label>
+        <div class="seg" id="att"><button type="button" class="on" data-v="yes" data-t="yes">✈ أكيد جاي</button><button type="button" data-v="no" data-t="no">مش هقدر</button></div>
       </div>
       <div class="fld" id="countFld">
-        <label>عدد الأفراد <span class="en">Passengers</span></label>
+        <label data-t="fCount">عدد الأفراد</label>
         <div class="stepper"><button type="button" id="minus" aria-label="minus">−</button><output id="cnt">1</output><button type="button" id="plus" aria-label="plus">+</button></div>
       </div>
-      <button class="send" id="send">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg>
-        <span>ابعت التأكيد على واتساب<span class="en">CHECK IN VIA WHATSAPP</span></span>
-      </button>
+      <button class="send" id="send"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.1 1.2z"/></svg><span data-t="sendWa">ابعت التأكيد على واتساب</span></button>
     </div>
   </section>
 
-
-  <!-- WISHES -->
-  <section class="rv">
-    <div class="eyebrow">FROM EVERYONE</div>
-    <h2 class="h2">أمنياتكم للعروسين<span class="en">Wishes</span></h2>
-    <form class="wform" id="wForm" novalidate>
-      <label for="wName">اسمك <span class="en">Your name</span></label>
-      <input id="wName" maxlength="40" autocomplete="name" placeholder="اكتب اسمك · Your name">
-      <label for="wText">أمنيتك <span class="en">Your wish</span></label>
-      <textarea id="wText" maxlength="300" placeholder="اكتب كلمة حلوة لمحمد وأمامة · Write a wish"></textarea>
-      <div class="cnt"><span id="wLen">0</span>/300</div>
-      <button class="wsend" id="wSend" type="submit">ابعت أمنيتك ✈<span class="en">SEND YOUR WISH</span></button>
+<style>
+#wishSec{display:none}
+#wishSec.ready{display:block}
+.wsend{width:100%;min-height:54px;border-radius:14px;background:var(--coral);color:#fff;font-weight:800;font-size:16px}
+.wsend:disabled{opacity:.6}
+.wmsg{font-size:13px;margin-top:10px;text-align:center;min-height:1em;font-weight:600}
+.cnt{font-family:var(--mono);font-size:10px;opacity:.5;text-align:end;margin-top:4px}
+.wcount{text-align:center;font-size:13px;opacity:.6;margin-top:22px}
+.wlist{display:grid;gap:12px;margin-top:14px}
+.wish{background:var(--night2);border:1px solid #223652;border-radius:16px;padding:16px 18px;animation:pop .5s ease}
+.wish p{font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.wish .by{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:700;font-size:13px;color:var(--coral)}
+.wish time{font-family:var(--mono);font-weight:400;font-size:10px;opacity:.6;color:var(--paper)}
+.wempty{text-align:center;opacity:.55;font-size:14px;padding:16px 0}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+  <section class="rv" id="wishSec">
+    <div class="eyebrow" data-t="ebWish">من الجميع</div>
+    <h2 class="h2" data-t="hWish">أمنياتكم للعروسين</h2>
+    <form class="panel" id="wForm" novalidate>
+      <div class="fld"><label for="wName" data-t="fName">اسمك</label><input id="wName" maxlength="40" autocomplete="name" data-ph="phName" placeholder="اكتب اسمك"></div>
+      <div class="fld"><label for="wText" data-t="fWish">أمنيتك</label><textarea id="wText" maxlength="300" data-ph="phWish" placeholder="اكتب كلمة حلوة لمحمد وأمامة"></textarea><div class="cnt"><span id="wLen">0</span>/300</div></div>
+      <button class="wsend" id="wSend" type="submit" data-t="sendWish">ابعت أمنيتك ✈</button>
       <div class="wmsg" id="wMsg"></div>
     </form>
     <div class="wcount" id="wCount"></div>
-    <div class="wlist" id="wList"><div class="wempty">لسه مفيش أمنيات… خليك أول واحد ✨<br><span class="en">No wishes yet, be the first</span></div></div>
+    <div class="wlist" id="wList"><div class="wempty" data-t="noWish">لسه مفيش أمنيات… خليك أول واحد ✨</div></div>
   </section>
 
+<style>
+footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center}
+.bye{font-size:20px;font-weight:400}
+.sign{font-weight:900;font-size:30px;color:var(--sun);margin-top:14px}
+.foot-bar{margin:28px auto 0;max-width:260px;height:38px;display:flex;gap:2px;opacity:.35}
+.foot-bar i{background:var(--paper)}
+</style>
   <footer>
-    <p class="bye">نتمنى لكم رحلة سعيدة<span class="en">HAVE A LOVELY FLIGHT</span></p>
-    <p class="sign">محمد و أمامة</p>
+    <p class="bye" data-t="bye">نتمنى لكم رحلة سعيدة</p>
+    <p class="sign" data-t="sign">محمد و أمامة</p>
     <div class="foot-bar" id="bc2"></div>
   </footer>
 
@@ -396,45 +366,96 @@ footer{padding:64px 0 calc(48px + env(safe-area-inset-bottom));text-align:center
 </main>
 
 <script>
-(function(){
-  /* ---------- config ---------- */
-  const WA = '201116675336';
-  const START = new Date('2027-01-06T19:00:00+02:00');
+{
+  /* ---------------- texts ---------------- */
+  const T = {
+    ar:{
+      introTitle:'بطاقة صعود لرحلة العمر', groom:'محمد', bride:'أمامة',
+      lDate:'التاريخ', vDate:'٦ يناير', lBoard:'الصعود', vBoard:'٧:٠٠ م', lGate:'البوابة', vGate:'قاعة لاروز', lPax:'الراكب', guest:'ضيفنا العزيز',
+      lSeat:'مقعدك', vSeat:'محجوز لك', hint:'اسحب الكعب لتحت وقطّع التذكرة', tap:'أو اضغط هنا',
+      welcome:'أهلاً بيك على متن رحلتنا يا', tagline:'رحلة واحدة… ووجهتها "للأبد"', scroll:'انزل لتحت ↓',
+      ebBoard:'المغادرة', hBoard:'لوحة الرحلة', bFlight:'الرحلة', bTerm:'المبنى', bStatus:'الحالة',
+      ebCd:'العد التنازلي', hCd:'فاضل على الإقلاع', uD:'يوم', uH:'ساعة', uM:'دقيقة', uS:'ثانية',
+      ebWhere:'معلومات البوابة', hWhere:'الميعاد والمكان', tFrom:'الاستقبال', tStart:'٧:٠٠ م', tDur:'٥ ساعات', tTo:'ختام السهرة', tEnd:'١٢:٠٠ ص',
+      fullDate:'الأربعاء ٦ يناير ٢٠٢٧', hotel:'فندق طيبة روز', bMap:'اللوكيشن', bCal:'ضيفه للتقويم',
+      ebRsvp:'تسجيل الوصول', hRsvp:'أكّد حضورك', fName:'اسمك', phName:'اكتب اسمك', errName:'من فضلك اكتب اسمك', fAtt:'هتشرفنا؟',
+      yes:'✈ أكيد جاي', no:'مش هقدر', fCount:'عدد الأفراد', sendWa:'ابعت التأكيد على واتساب',
+      ebWish:'من الجميع', hWish:'أمنياتكم للعروسين', fWish:'أمنيتك', phWish:'اكتب كلمة حلوة لمحمد وأمامة', sendWish:'ابعت أمنيتك ✈',
+      noWish:'لسه مفيش أمنيات… خليك أول واحد ✨', wOk:'وصلت أمنيتك ❤️', wErr:'اكتب اسمك وأمنيتك', wFail:'حصلت مشكلة، جرّب تاني', wCount:n=>n+' أمنية',
+      bye:'نتمنى لكم رحلة سعيدة', sign:'محمد و أمامة',
+      waYes:(n,c)=>`✈️ تأكيد حضور فرح محمد و أمامة\nالاسم: ${n}\nأكيد جاي 🎉\nعدد الأفراد: ${c}`,
+      waNo:n=>`✈️ فرح محمد و أمامة\nالاسم: ${n}\nللأسف مش هقدر أحضر، ألف مبروك ❤️`,
+      title:'محمد ✈ أمامة · ٦ يناير ٢٠٢٧'
+    },
+    en:{
+      introTitle:'Your boarding pass to our forever', groom:'Mohamed', bride:'Omama',
+      lDate:'Date', vDate:'06 JAN 27', lBoard:'Boarding', vBoard:'19:00', lGate:'Gate', vGate:'Laroz Hall', lPax:'Passenger', guest:'Our dear guest',
+      lSeat:'Seat', vSeat:'Reserved for you', hint:'Pull the stub down to tear your ticket', tap:'or tap here',
+      welcome:'Welcome aboard,', tagline:'One flight. Destination: forever.', scroll:'Scroll ↓',
+      ebBoard:'Departures', hBoard:'Flight information', bFlight:'Flight', bTerm:'Terminal', bStatus:'Status',
+      ebCd:'Time to boarding', hCd:'Departure in', uD:'Days', uH:'Hrs', uM:'Min', uS:'Sec',
+      ebWhere:'Gate info', hWhere:'When & where', tFrom:'Boarding', tStart:'7:00 PM', tDur:'5H', tTo:'Landing', tEnd:'12:00 AM',
+      fullDate:'Wednesday, 6 January 2027', hotel:'Tiba Rose Hotel', bMap:'Directions', bCal:'Add to calendar',
+      ebRsvp:'Online check-in', hRsvp:'Confirm your attendance', fName:'Your name', phName:'Type your name', errName:'Please enter your name', fAtt:'Will you join us?',
+      yes:"✈ I'll be there", no:"Can't make it", fCount:'Number of guests', sendWa:'Confirm via WhatsApp',
+      ebWish:'From everyone', hWish:'Wishes', fWish:'Your wish', phWish:'Write a wish for Mohamed & Omama', sendWish:'Send your wish ✈',
+      noWish:'No wishes yet… be the first ✨', wOk:'Your wish is on board ❤️', wErr:'Please write your name and wish', wFail:'Something went wrong, try again', wCount:n=>n+(n==1?' wish':' wishes'),
+      bye:'Have a lovely flight', sign:'Mohamed & Omama',
+      waYes:(n,c)=>`✈️ RSVP – Mohamed & Omama's wedding\nName: ${n}\nI'll be there 🎉\nGuests: ${c}`,
+      waNo:n=>`✈️ Mohamed & Omama's wedding\nName: ${n}\nSorry, I can't make it. Congratulations! ❤️`,
+      title:'Mohamed ✈ Omama · 06.01.2027'
+    }
+  };
 
-  /* ---------- guest name from ?to= ---------- */
-  const qs = new URLSearchParams(location.search);
-  const to = (qs.get('to') || qs.get('name') || '').trim().slice(0,40);
-  if (to){
-    document.getElementById('paxAr').textContent = to;
-    document.getElementById('paxEn').textContent = /[A-Za-z]/.test(to) ? to.toUpperCase() : 'VIP';
-    document.getElementById('heroName').textContent = to;
-    document.getElementById('gName').value = to;
+  const WA='201116675336', START=new Date('2027-01-06T19:00:00+02:00');
+  const qs=new URLSearchParams(location.search);
+  const guest=(qs.get('to')||qs.get('name')||'').trim().slice(0,40);
+  let lang='ar';
+  try{ lang=localStorage.getItem('mo-lang')||lang; }catch(e){}
+  if(qs.get('lang')==='en'||qs.get('lang')==='ar') lang=qs.get('lang');
+
+  function applyLang(l){
+    lang=l; const t=T[l], root=document.documentElement;
+    root.lang=l; root.dir=l==='ar'?'rtl':'ltr'; document.title=t.title;
+    document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.dataset.t; if(k==='guest'&&guest){ el.textContent=guest; return; } if(typeof t[k]==='string') el.textContent=t[k]; });
+    document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t[el.dataset.ph]);
+    document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+    try{ localStorage.setItem('mo-lang',l); }catch(e){}
+    renderWishes();
   }
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l)));
 
-  /* ---------- stars ---------- */
-  const cv = document.getElementById('stars'), cx = cv.getContext('2d');
-  let W,H,stars=[];
+  /* ---------------- stars ---------------- */
+  const cv=document.getElementById('stars'), cx=cv.getContext('2d'); let W,H,stars=[];
   function size(){ const d=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px'; cx.setTransform(d,0,0,d,0,0);
     stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,p:Math.random()*6.28,s:.5+Math.random()*1.5})); }
   size(); addEventListener('resize',size);
-  const g=cx.createLinearGradient(0,0,0,1);
-  function sky(t){ const gr=cx.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#0B1626'); gr.addColorStop(1,'#13243B'); cx.fillStyle=gr; cx.fillRect(0,0,W,H);
-    for(const s of stars){ cx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s)); cx.fillStyle='#F3EDE2'; cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill(); }
+  function sky(t){ const g=cx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0B1626'); g.addColorStop(1,'#13243B'); cx.fillStyle=g; cx.fillRect(0,0,W,H);
+    cx.fillStyle='#F3EDE2'; for(const s of stars){ cx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s)); cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill(); }
     cx.globalAlpha=1; requestAnimationFrame(sky); }
   requestAnimationFrame(sky);
 
-  /* ---------- barcodes ---------- */
-  function barcode(el,n){ let seed=0601; const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  /* ---------------- barcodes ---------------- */
+  function barcode(el,n){ let seed=601; const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
     for(let i=0;i<n;i++){ const b=document.createElement('i'); b.style.width=(r()<.3?3:r()<.6?2:1)+'px'; if(r()<.15) b.style.background='transparent'; el.appendChild(b);} }
   barcode(document.getElementById('bc1'),58); barcode(document.getElementById('bc2'),70);
 
-  /* ---------- chime ---------- */
-  function chime(){ try{ const A=new (window.AudioContext||window.webkitAudioContext)(); [[659.25,0],[523.25,.42]].forEach(([f,d])=>{ const o=A.createOscillator(),gn=A.createGain(); o.type='sine'; o.frequency.value=f; o.connect(gn); gn.connect(A.destination); const t=A.currentTime+d; gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(.22,t+.03); gn.gain.exponentialRampToValueAtTime(.001,t+1.3); o.start(t); o.stop(t+1.4); }); }catch(e){} }
+  /* ---------------- music ---------------- */
+  const song=document.getElementById('song'), mBtn=document.getElementById('musicBtn'); let hasSong=false;
+  song.addEventListener('canplay',()=>{ hasSong=true; },{once:true});
+  song.addEventListener('error',()=>{ hasSong=false; mBtn.classList.remove('show'); });
+  song.addEventListener('play',()=>mBtn.classList.add('playing'));
+  song.addEventListener('pause',()=>mBtn.classList.remove('playing'));
+  function startSong(){ song.volume=0; const p=song.play(); if(p&&p.then) p.then(()=>{ mBtn.classList.add('show'); let v=0; const iv=setInterval(()=>{ v=Math.min(.7,v+.05); song.volume=v; if(v>=.7) clearInterval(iv); },120); }).catch(()=>{ if(hasSong) mBtn.classList.add('show'); }); }
+  mBtn.addEventListener('click',()=>{ if(song.paused){ song.volume=.7; song.play().catch(()=>{}); } else song.pause(); });
 
-  /* ---------- tear interaction ---------- */
+  /* ---------------- chime ---------------- */
+  function chime(){ try{ const A=new (window.AudioContext||window.webkitAudioContext)(); [[659.25,0],[523.25,.42]].forEach(([f,d])=>{ const o=A.createOscillator(),g=A.createGain(); o.frequency.value=f; o.connect(g); g.connect(A.destination); const t=A.currentTime+d; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.2,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+1.3); o.start(t); o.stop(t+1.4); }); }catch(e){} }
+
+  /* ---------------- tear ---------------- */
   const stub=document.getElementById('stub'), intro=document.getElementById('intro'), main=document.getElementById('main');
   let y0=null, dy=0, done=false;
-  function tear(){ if(done) return; done=true; chime(); if(navigator.vibrate) navigator.vibrate([18,40,18]);
+  function tear(){ if(done) return; done=true; chime(); startSong(); if(navigator.vibrate) navigator.vibrate([18,40,18]);
     stub.classList.remove('dragging'); stub.classList.add('fall'); intro.classList.add('torn');
     setTimeout(()=>{ intro.classList.add('gone'); document.body.classList.remove('locked'); main.classList.add('on'); fly(); },900); }
   stub.addEventListener('pointerdown',e=>{ if(done) return; y0=e.clientY; stub.setPointerCapture(e.pointerId); stub.classList.add('dragging'); });
@@ -443,84 +464,79 @@ footer{padding:64px 0 calc(48px + env(safe-area-inset-bottom));text-align:center
   stub.addEventListener('pointerup',end); stub.addEventListener('pointercancel',end);
   document.getElementById('tapTear').addEventListener('click',tear);
 
-  /* ---------- hero flight path ---------- */
-  function fly(){ const p=document.getElementById('fpDraw'), pl=document.getElementById('planeG'); const L=p.getTotalLength();
-    p.style.strokeDasharray=L; p.style.strokeDashoffset=L; const t0=performance.now(), D=2600;
-    (function step(t){ let k=Math.min(1,(t-t0)/D); k=1-Math.pow(1-k,3); p.style.strokeDashoffset=L*(1-k);
-      const a=p.getPointAtLength(L*k), b=p.getPointAtLength(Math.min(L,L*k+1)); const ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
-      pl.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${ang})`); if(k<1) requestAnimationFrame(step); })(t0); }
-  document.getElementById('planeG').setAttribute('transform','translate(20 100)');
+  function fly(){ const p=document.getElementById('fpDraw'), pl=document.getElementById('planeG'), L=p.getTotalLength();
+    p.style.strokeDasharray=L; p.style.strokeDashoffset=L; const t0=performance.now();
+    (function step(t){ let k=Math.min(1,(t-t0)/2600); k=1-Math.pow(1-k,3); p.style.strokeDashoffset=L*(1-k);
+      const a=p.getPointAtLength(L*k), b=p.getPointAtLength(Math.min(L,L*k+1)); pl.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3})`); if(k<1) requestAnimationFrame(step); })(t0); }
 
-  /* ---------- split-flap board ---------- */
-  const CH=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-';
-  document.querySelectorAll('.flaps').forEach(el=>{ [...el.dataset.t].forEach(c=>{ const s=document.createElement('span'); s.className='flap'+(c===' '?' sp':''); s.textContent=c===' '?'':' '; s.dataset.c=c; el.appendChild(s); }); });
-  function runBoard(){ document.querySelectorAll('.flap').forEach((s,i)=>{ const c=s.dataset.c; if(c===' ') return; let n=8+Math.floor(Math.random()*14)+ (i%12);
-      const iv=setInterval(()=>{ if(--n<=0){ s.textContent=c; clearInterval(iv); } else s.textContent=CH[1+Math.floor(Math.random()*(CH.length-1))]; },55); }); }
-  setInterval(()=>{ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})); document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' CAI'; },1000);
+  /* ---------------- split-flap ---------------- */
+  const CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  document.querySelectorAll('.flaps').forEach(el=>[...el.dataset.f].forEach(c=>{ const s=document.createElement('span'); s.className='flap'+(c===' '?' sp':''); s.dataset.c=c; el.appendChild(s); }));
+  function runBoard(){ document.querySelectorAll('.flap').forEach((s,i)=>{ const c=s.dataset.c; if(c===' ') return; let n=8+Math.floor(Math.random()*14)+(i%12);
+    const iv=setInterval(()=>{ if(--n<=0){ s.textContent=c; clearInterval(iv); } else s.textContent=CH[Math.floor(Math.random()*CH.length)]; },55); }); }
+  function clock(){ const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})); document.getElementById('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' CAI'; }
+  clock(); setInterval(clock,15000);
 
-  /* ---------- reveal on scroll ---------- */
   let boardRan=false;
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); if(!boardRan && e.target.contains(document.getElementById('board'))){ boardRan=true; setTimeout(runBoard,350);} io.unobserve(e.target);} }),{threshold:.25});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('in'); if(!boardRan&&e.target.id==='boardSec'){ boardRan=true; setTimeout(runBoard,350); } io.unobserve(e.target); }),{threshold:.2});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
-  /* ---------- countdown ---------- */
-  function set(id,v){ const s=String(v).padStart(2,'0'); const box=document.getElementById(id); if(box.children.length!==s.length){ box.innerHTML=[...s].map(()=>'<span></span>').join(''); } [...s].forEach((c,i)=>box.children[i].textContent=c); }
-  function tick(){ let ms=START-Date.now(); if(ms<0){ ms=0; document.querySelector('.status .flaps').dataset.t='BOARDING'; }
-    const d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60; set('cdD',d); set('cdH',h); set('cdM',m); set('cdS',s); }
+  /* ---------------- countdown ---------------- */
+  function setD(id,v){ const s=String(v).padStart(2,'0'), box=document.getElementById(id); if(box.children.length!==s.length) box.innerHTML=[...s].map(()=>'<span></span>').join(''); [...s].forEach((c,i)=>box.children[i].textContent=c); }
+  function tick(){ const ms=Math.max(0,START-Date.now()); setD('cdD',Math.floor(ms/864e5)); setD('cdH',Math.floor(ms/36e5)%24); setD('cdM',Math.floor(ms/6e4)%60); setD('cdS',Math.floor(ms/1e3)%60); }
   tick(); setInterval(tick,1000);
 
-  /* ---------- calendar ---------- */
-  const T='زفاف محمد و أمامة · Mohamed & Omama Wedding', LOC='Tiba Rose Hotel - Laroz Hall', MAP='https://maps.app.goo.gl/kfH9oEVd92kxz7X76';
-  document.getElementById('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(T)+'&dates=20270106T170000Z/20270106T220000Z&location='+encodeURIComponent(LOC)+'&details='+encodeURIComponent(MAP);
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MO//Wedding//EN','BEGIN:VEVENT','UID:mohamed-omama-20270106','DTSTAMP:20261213T000000Z','DTSTART:20270106T170000Z','DTEND:20270106T220000Z','SUMMARY:'+T,'LOCATION:'+LOC,'DESCRIPTION:'+MAP,'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:'+T,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  /* ---------------- calendar ---------------- */
+  const CT='Mohamed & Omama Wedding · فرح محمد و أمامة', LOC='Tiba Rose Hotel - Laroz Hall', MAP='https://maps.app.goo.gl/kfH9oEVd92kxz7X76';
+  document.getElementById('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(CT)+'&dates=20270106T170000Z/20270106T220000Z&location='+encodeURIComponent(LOC)+'&details='+encodeURIComponent(MAP);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MO//Wedding//EN','BEGIN:VEVENT','UID:mohamed-omama-20270106','DTSTAMP:20261213T000000Z','DTSTART:20270106T170000Z','DTEND:20270106T220000Z','SUMMARY:'+CT,'LOCATION:'+LOC,'DESCRIPTION:'+MAP,'BEGIN:VALARM','TRIGGER:-PT3H','ACTION:DISPLAY','DESCRIPTION:'+CT,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   document.getElementById('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
   document.getElementById('calBtn').addEventListener('click',()=>document.getElementById('calMenu').classList.toggle('open'));
 
-  /* ---------- RSVP via WhatsApp ---------- */
-  let att='yes', cnt=1; const cntEl=document.getElementById('cnt');
+  /* ---------------- RSVP ---------------- */
+  let att='yes', cnt=1; const cntEl=document.getElementById('cnt'), gName=document.getElementById('gName');
+  if(guest) gName.value=guest;
   document.querySelectorAll('#att button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#att button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); att=b.dataset.v; document.getElementById('countFld').style.display=att==='yes'?'':'none'; }));
   document.getElementById('minus').onclick=()=>{ cnt=Math.max(1,cnt-1); cntEl.textContent=cnt; };
   document.getElementById('plus').onclick=()=>{ cnt=Math.min(10,cnt+1); cntEl.textContent=cnt; };
   document.getElementById('send').addEventListener('click',()=>{
-    const name=document.getElementById('gName').value.trim(); const err=document.getElementById('errName');
-    if(!name){ err.classList.add('show'); document.getElementById('gName').focus(); return; } err.classList.remove('show');
-    const msg = att==='yes'
-      ? `✈️ تأكيد حضور فرح محمد و أمامة\nالاسم: ${name}\nالحضور: أكيد جاي 🎉\nعدد الأفراد: ${cnt}\n\nRSVP: ${name} — attending (${cnt})`
-      : `✈️ فرح محمد و أمامة\nالاسم: ${name}\nللأسف مش هقدر أحضر، ألف مبروك ❤️\n\nRSVP: ${name} — can't attend, congratulations!`;
+    const n=gName.value.trim(), err=document.getElementById('errName');
+    if(!n){ err.classList.add('show'); gName.focus(); return; } err.classList.remove('show');
+    const msg=att==='yes'?T[lang].waYes(n,cnt):T[lang].waNo(n);
     location.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
   });
 
-  /* ---------- wishes wall ---------- */
-  const API='/api/wishes', wList=document.getElementById('wList'), wForm=document.getElementById('wForm');
+  /* ---------------- wishes (shown only when storage is connected) ---------------- */
+  const API='/api/wishes', wSec=document.getElementById('wishSec'), wList=document.getElementById('wList');
   const wName=document.getElementById('wName'), wText=document.getElementById('wText'), wMsg=document.getElementById('wMsg'), wSend=document.getElementById('wSend');
-  if(to) wName.value=to;
+  if(guest) wName.value=guest;
   wText.addEventListener('input',()=>document.getElementById('wLen').textContent=wText.value.length);
-  let wishes=[], online=false;
-  function fmt(ts){ try{ return new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }catch(e){ return ''; } }
-  function render(){
-    document.getElementById('wCount').textContent = wishes.length ? wishes.length+' WISHES · '+wishes.length+' أمنية' : '';
+  let wishes=[];
+  function renderWishes(){
+    document.getElementById('wCount').textContent=wishes.length?T[lang].wCount(wishes.length):'';
     if(!wishes.length) return;
     wList.innerHTML='';
     wishes.forEach(w=>{ const d=document.createElement('div'); d.className='wish';
-      const p=document.createElement('p'); p.textContent=w.wish; p.dir='auto';
+      const p=document.createElement('p'); p.dir='auto'; p.textContent=w.wish;
       const by=document.createElement('div'); by.className='by';
-      const n=document.createElement('span'); n.textContent='— '+w.name; n.dir='auto';
-      const t=document.createElement('time'); t.textContent=fmt(w.ts);
-      by.append(n,t); d.append(p,by); wList.appendChild(d); });
+      const nm=document.createElement('span'); nm.dir='auto'; nm.textContent='— '+w.name;
+      const tm=document.createElement('time'); try{ tm.textContent=new Date(w.ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}); }catch(e){}
+      by.append(nm,tm); d.append(p,by); wList.appendChild(d); });
   }
-  async function load(){ try{ const r=await fetch(API,{cache:'no-store'}); if(!r.ok) throw 0; const j=await r.json(); if(Array.isArray(j.wishes)){ online=true; wishes=j.wishes; render(); } }catch(e){ online=false; } }
-  load(); setInterval(load,30000);
-  wForm.addEventListener('submit',async e=>{ e.preventDefault();
-    const name=wName.value.trim(), wish=wText.value.trim();
-    if(!name||!wish){ wMsg.textContent='اكتب اسمك وأمنيتك · Name and wish please'; wMsg.style.color='var(--coral)'; return; }
+  async function loadWishes(){ try{ const r=await fetch(API,{cache:'no-store'}); if(!r.ok) throw 0; const j=await r.json(); if(!Array.isArray(j.wishes)) throw 0; wishes=j.wishes; wSec.classList.add('ready'); renderWishes(); }catch(e){} }
+  loadWishes(); setInterval(()=>{ if(wSec.classList.contains('ready')) loadWishes(); },30000);
+  document.getElementById('wForm').addEventListener('submit',async e=>{ e.preventDefault();
+    const n=wName.value.trim(), w=wText.value.trim(); wMsg.style.color='#D9381E';
+    if(!n||!w){ wMsg.textContent=T[lang].wErr; return; }
     wSend.disabled=true; wMsg.textContent='';
-    const item={name,wish,ts:Date.now()};
-    try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,wish})}); if(!r.ok) throw 0; const j=await r.json(); wishes.unshift(j.wish||item); }
-    catch(err){ wishes.unshift(item); }
-    render(); wText.value=''; document.getElementById('wLen').textContent='0';
-    wMsg.style.color='#5BE38E'; wMsg.textContent='وصلت أمنيتك ❤️ · Your wish is on board'; wSend.disabled=false;
+    try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,wish:w})}); if(!r.ok) throw 0; const j=await r.json();
+      wishes.unshift(j.wish); renderWishes(); wText.value=''; document.getElementById('wLen').textContent='0'; wMsg.style.color='#1FAF5A'; wMsg.textContent=T[lang].wOk; }
+    catch(err){ wMsg.textContent=T[lang].wFail; }
+    wSend.disabled=false;
   });
-})();
+
+  applyLang(lang);
+}
 </script>
 </body>
 </html>
