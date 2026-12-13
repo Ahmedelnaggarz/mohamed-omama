@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -28,7 +28,7 @@
 html[lang=en]{--ui:var(--en)}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{background:var(--night);color:var(--paper);font-family:var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body.locked{overflow:hidden;height:100vh}
+body.locked{overflow:hidden;height:100vh;height:100dvh}
 .ltr{direction:ltr;unicode-bidi:isolate}
 .mono{font-family:var(--mono)}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -61,16 +61,16 @@ a{color:inherit;text-decoration:none}
 
 <div class="topbar">
   <div class="lang" role="group" aria-label="Language">
-    <button data-l="ar" class="on">عربي</button>
-    <button data-l="en">EN</button>
+    <button data-l="ar">عربي</button>
+    <button data-l="en" class="on">EN</button>
   </div>
 </div>
 <button class="music" id="musicBtn" aria-label="Music"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="off">♪</span></button>
-<audio id="song" src="music.mp3" preload="auto" loop></audio>
+<audio id="song" src="song.mp3" preload="auto" loop></audio>
 
 <!-- ================= INTRO ================= -->
 <style>
-#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 18px calc(24px + env(safe-area-inset-bottom));transition:opacity .8s ease .9s,visibility 0s 1.7s}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));transition:opacity .8s ease .9s,visibility 0s 1.7s}
 #intro.gone{opacity:0;visibility:hidden}
 .intro-top{text-align:center;margin-bottom:18px}
 .intro-top .k{font-family:var(--mono);font-size:11px;letter-spacing:.35em;color:var(--sky);direction:ltr}
@@ -109,7 +109,9 @@ html[lang=en] .f span{font-family:var(--mono);font-weight:600}
 .hint{margin-top:22px;text-align:center;font-size:15px}
 .hint .arrow{display:block;animation:nudge 1.4s ease-in-out infinite;color:var(--coral);font-size:22px}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-.tear-btn{margin-top:12px;font-size:13px;opacity:.65;text-decoration:underline;text-underline-offset:3px}
+.tear-btn{margin-top:8px;font-size:14px;opacity:.75;text-decoration:underline;text-underline-offset:3px;padding:8px 14px}
+@media (max-height:700px){.intro-top{margin-bottom:12px}.route{margin:14px 0 4px}.code{font-size:38px}.pgrid{margin-top:10px;gap:8px}.hint{margin-top:14px}.tear-btn{margin-top:4px}}
+@media (max-height:600px){#intro{padding-top:calc(56px + env(safe-area-inset-top))}.intro-top h1{display:none}.pass-main{padding:16px 18px 14px}.stub{padding:12px 18px 14px}.barcode{height:36px}}
 </style>
 <div id="intro">
   <div class="intro-top">
@@ -155,12 +157,12 @@ html[lang=en] .h2{font-weight:700;letter-spacing:-.01em}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
 .rv.in{opacity:1;transform:none}
 
-.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-top:70px}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding-top:70px}
 .welcome{font-size:15px;opacity:.8}
 .welcome b{color:var(--sun)}
 .names{margin:26px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.names .n{font-weight:900;font-size:64px;line-height:1.1}
-html[lang=en] .names .n{font-weight:800;font-size:60px;letter-spacing:-.03em}
+.names .n{font-weight:900;font-size:clamp(48px,16vw,64px);line-height:1.1}
+html[lang=en] .names .n{font-weight:800;font-size:clamp(44px,15vw,60px);letter-spacing:-.03em}
 .names .plane{color:var(--coral);font-size:26px;transform:rotate(-90deg);display:inline-block}
 html[lang=ar] .names .plane{transform:rotate(90deg)}
 .flight{margin:30px auto 0;width:100%;max-width:380px}
@@ -200,13 +202,13 @@ html[lang=ar] .names .plane{transform:rotate(90deg)}
 html[lang=en] .brow .lab{font-family:var(--mono);font-size:9px;letter-spacing:.12em;font-weight:400;color:#8796AD;text-transform:uppercase}
 .flaps{display:flex;gap:2px;overflow:hidden;direction:ltr}
 html[lang=ar] .flaps{justify-content:flex-end}
-.flap{width:17px;height:26px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);border-radius:3px;color:#F3EDE2;font-family:var(--mono);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
-.flap.sp{background:transparent;width:7px}
+.flap{width:clamp(12px,4.4vw,17px);height:clamp(20px,6.7vw,26px);background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);border-radius:3px;color:#F3EDE2;font-family:var(--mono);font-weight:600;font-size:clamp(11px,3.9vw,15px);display:flex;align-items:center;justify-content:center;flex:none}
+.flap.sp{background:transparent;width:clamp(4px,1.8vw,7px)}
 .status .flap,.status .wtile{color:#5BE38E}
 .wtile{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:4px;background:linear-gradient(#1A2638 0 49%,#0A121E 49% 51%,#162133 51%);color:#F3EDE2;font-family:var(--ar);font-weight:700;font-size:16px;white-space:nowrap;direction:rtl}
 .wtile.flip{animation:flip .07s linear}
 @keyframes flip{50%{transform:scaleY(.15)}}
-@media (max-width:360px){.flap{width:15px;height:24px;font-size:13px}}
+@media (max-width:360px){.brow{grid-template-columns:66px minmax(0,1fr)}.wtile{font-size:14px;padding:0 9px}}
 </style>
   <section class="rv" id="boardSec">
     <div class="eyebrow" data-t="ebBoard">المغادرة</div>
@@ -223,13 +225,13 @@ html[lang=ar] .flaps{justify-content:flex-end}
   </section>
 
 <style>
-.cd{display:flex;justify-content:center;gap:8px;direction:ltr;margin-top:22px}
+.cd{display:flex;justify-content:center;gap:clamp(3px,1.6vw,8px);direction:ltr;margin-top:22px}
 .cd .u{text-align:center}
 .cd .dg{display:flex;gap:3px}
-.cd .dg span{width:32px;height:48px;border-radius:6px;background:linear-gradient(var(--paper) 0 49%,#D9CFBF 49% 51%,var(--paper2) 51%);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:28px;display:flex;align-items:center;justify-content:center}
+.cd .dg span{width:clamp(22px,7vw,32px);height:clamp(36px,10.5vw,48px);border-radius:6px;background:linear-gradient(var(--paper) 0 49%,#D9CFBF 49% 51%,var(--paper2) 51%);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:clamp(20px,6vw,28px);display:flex;align-items:center;justify-content:center}
 .cd small{display:block;margin-top:8px;font-size:12px;font-weight:600;opacity:.7}
 html[lang=en] .cd small{font-family:var(--mono);font-size:9px;letter-spacing:.2em;font-weight:400;text-transform:uppercase}
-.cd .colon{font-family:var(--mono);font-size:26px;opacity:.4;padding-top:8px}
+.cd .colon{font-family:var(--mono);font-size:clamp(18px,5.5vw,26px);opacity:.4;padding-top:6px}
 </style>
   <section class="rv">
     <div class="eyebrow" data-t="ebCd">العد التنازلي</div>
@@ -244,8 +246,8 @@ html[lang=en] .cd small{font-family:var(--mono);font-size:9px;letter-spacing:.2e
 
 <style>
 .cards{display:grid;gap:12px;margin-top:22px}
-.times{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px}
-.times .tm{font-weight:800;font-size:26px;white-space:nowrap}
+.times{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px clamp(12px,4vw,18px)}
+.times .tm{font-weight:800;font-size:clamp(19px,6.2vw,26px);white-space:nowrap}
 html[lang=en] .times .tm{font-family:var(--en)}
 .times .tm small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .times .r{text-align:end}
@@ -416,8 +418,8 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
   const WA='201116675336', START=new Date('2027-01-06T19:00:00+02:00');
   const qs=new URLSearchParams(location.search);
   const guest=(qs.get('to')||qs.get('name')||'').trim().slice(0,40);
-  let lang='ar';
-  try{ lang=localStorage.getItem('mo-lang')||lang; }catch(e){}
+  let lang='en';
+  try{ lang=localStorage.getItem('mo-lang-pick')||lang; }catch(e){}
   if(qs.get('lang')==='en'||qs.get('lang')==='ar') lang=qs.get('lang');
 
   function applyLang(l){
@@ -426,17 +428,16 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
     document.querySelectorAll('[data-t]').forEach(el=>{ const k=el.dataset.t; if(k==='guest'&&guest){ el.textContent=guest; return; } if(typeof t[k]==='string') el.textContent=t[k]; });
     document.querySelectorAll('[data-ph]').forEach(el=>el.placeholder=t[el.dataset.ph]);
     document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
-    try{ localStorage.setItem('mo-lang',l); }catch(e){}
     if(typeof buildBoard==='function') buildBoard();
     renderWishes();
   }
-  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l)));
+  document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{ try{ localStorage.setItem('mo-lang-pick',b.dataset.l); }catch(e){} applyLang(b.dataset.l); }));
 
   /* ---------------- stars ---------------- */
   const cv=document.getElementById('stars'), cx=cv.getContext('2d'); let W,H,stars=[];
   function size(){ const d=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; cv.style.width=W+'px'; cv.style.height=H+'px'; cx.setTransform(d,0,0,d,0,0);
     stars=Array.from({length:Math.round(W*H/5200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,p:Math.random()*6.28,s:.5+Math.random()*1.5})); }
-  size(); addEventListener('resize',size);
+  size(); let lastW=W; addEventListener('resize',()=>{ if(innerWidth!==lastW||innerHeight>H){ lastW=innerWidth; size(); } });
   function sky(t){ const g=cx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0B1626'); g.addColorStop(1,'#13243B'); cx.fillStyle=g; cx.fillRect(0,0,W,H);
     cx.fillStyle='#F3EDE2'; for(const s of stars){ cx.globalAlpha=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.s)); cx.beginPath(); cx.arc(s.x,s.y,s.r,0,6.283); cx.fill(); }
     cx.globalAlpha=1; requestAnimationFrame(sky); }
@@ -448,16 +449,24 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
   barcode(document.getElementById('bc1'),58); barcode(document.getElementById('bc2'),70);
 
   /* ---------------- music ---------------- */
-  const song=document.getElementById('song'), mBtn=document.getElementById('musicBtn'); let hasSong=false;
-  song.addEventListener('canplay',()=>{ hasSong=true; },{once:true});
-  song.addEventListener('error',()=>{ hasSong=false; mBtn.classList.remove('show'); });
+  // Phones only allow sound from a real tap/release (touchend / pointerup / click), never from a drag (pointermove).
+  // So when the ticket is torn by dragging, the song starts on the finger's release instead.
+  const song=document.getElementById('song'), mBtn=document.getElementById('musicBtn');
+  let songWanted=false, userPaused=false, songErr=false, faded=false, actx=null, blobTried=false;
+  song.addEventListener('error',()=>{ if(blobTried) { songErr=true; mBtn.classList.remove('show'); } });
   song.addEventListener('play',()=>mBtn.classList.add('playing'));
   song.addEventListener('pause',()=>mBtn.classList.remove('playing'));
-  function startSong(){ song.volume=0; const p=song.play(); if(p&&p.then) p.then(()=>{ mBtn.classList.add('show'); let v=0; const iv=setInterval(()=>{ v=Math.min(.7,v+.05); song.volume=v; if(v>=.7) clearInterval(iv); },120); }).catch(()=>{ if(hasSong) mBtn.classList.add('show'); }); }
-  mBtn.addEventListener('click',()=>{ if(song.paused){ song.volume=.7; song.play().catch(()=>{}); } else song.pause(); });
+  song.addEventListener('playing',()=>{ if(faded) return; faded=true; try{ song.volume=0; let v=0; const iv=setInterval(()=>{ v=Math.min(.7,v+.05); try{ song.volume=v; }catch(e){} if(v>=.7) clearInterval(iv); },120); }catch(e){} });
+  // Load the song as a local file copy: some hosts don't serve audio in the byte-ranges iPhone needs.
+  try{ fetch(song.getAttribute('src')).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{ blobTried=true; if(!b.size||!song.paused||songWanted) return; song.src=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})); song.load(); }).catch(()=>{ blobTried=true; }); }catch(e){ blobTried=true; }
+  function unlockAudio(){ try{ if(!actx){ const C=window.AudioContext||window.webkitAudioContext; if(C) actx=new C(); } if(actx&&actx.state!=='running') actx.resume(); }catch(e){} }
+  function playSong(){ if(!songWanted||userPaused||songErr||!song.paused) return; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }
+  function startSong(){ songWanted=true; if(!songErr) mBtn.classList.add('show'); playSong(); }
+  ['pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,e=>{ unlockAudio(); if(mBtn.contains(e.target)) return; playSong(); },{capture:true,passive:true}));
+  mBtn.addEventListener('click',()=>{ if(song.paused){ userPaused=false; songWanted=true; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); } else { userPaused=true; song.pause(); } });
 
   /* ---------------- chime ---------------- */
-  function chime(){ try{ const A=new (window.AudioContext||window.webkitAudioContext)(); [[659.25,0],[523.25,.42]].forEach(([f,d])=>{ const o=A.createOscillator(),g=A.createGain(); o.frequency.value=f; o.connect(g); g.connect(A.destination); const t=A.currentTime+d; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.2,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+1.3); o.start(t); o.stop(t+1.4); }); }catch(e){} }
+  function chime(){ try{ unlockAudio(); const A=actx; if(!A) return; [[659.25,0],[523.25,.42]].forEach(([f,d])=>{ const o=A.createOscillator(),g=A.createGain(); o.frequency.value=f; o.connect(g); g.connect(A.destination); const t=A.currentTime+d; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.2,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+1.3); o.start(t); o.stop(t+1.4); }); }catch(e){} }
 
   /* ---------------- tear ---------------- */
   const stub=document.getElementById('stub'), intro=document.getElementById('intro'), main=document.getElementById('main');
@@ -465,7 +474,7 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
   function tear(){ if(done) return; done=true; chime(); startSong(); if(navigator.vibrate) navigator.vibrate([18,40,18]);
     stub.classList.remove('dragging'); stub.classList.add('fall'); intro.classList.add('torn');
     setTimeout(()=>{ intro.classList.add('gone'); document.body.classList.remove('locked'); main.classList.add('on'); fly(); },900); }
-  stub.addEventListener('pointerdown',e=>{ if(done) return; y0=e.clientY; stub.setPointerCapture(e.pointerId); stub.classList.add('dragging'); });
+  stub.addEventListener('pointerdown',e=>{ unlockAudio(); if(done) return; y0=e.clientY; stub.setPointerCapture(e.pointerId); stub.classList.add('dragging'); });
   stub.addEventListener('pointermove',e=>{ if(y0===null||done) return; dy=Math.max(0,e.clientY-y0); stub.style.transform=`translateY(${dy*.6}px) rotate(${-Math.min(dy,140)/9}deg)`; if(dy>110) tear(); });
   const end=()=>{ if(done||y0===null) return; y0=null; stub.classList.remove('dragging'); if(dy>60) tear(); else stub.style.transform=''; dy=0; };
   stub.addEventListener('pointerup',end); stub.addEventListener('pointercancel',end);
