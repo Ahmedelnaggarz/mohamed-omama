@@ -358,11 +358,14 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
 .sign{font-weight:900;font-size:30px;color:var(--sun);margin-top:14px}
 .foot-bar{margin:28px auto 0;max-width:260px;height:38px;display:flex;gap:2px;opacity:.35}
 .foot-bar i{background:var(--paper)}
+.credit{margin-top:26px;font-size:12px;opacity:.6;line-height:1.7}
+.credit a{color:var(--sun);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 </style>
   <footer>
     <p class="bye" data-t="bye">نتمنى لكم رحلة سعيدة</p>
     <p class="sign" data-t="sign">محمد و أمامة</p>
     <div class="foot-bar" id="bc2"></div>
+    <p class="credit"><span data-t="credit">حقوق التنفيذ لـ</span> <a href="https://zigzagadv.com" target="_blank" rel="noopener" data-t="creditName">زجزاج للدعاية والإعلان والتصميم</a><br><a href="https://zigzagadv.com" target="_blank" rel="noopener" class="ltr">Zigzagadv.com</a></p>
   </footer>
 
 </div>
@@ -385,7 +388,7 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
       yes:'✈ أكيد جاي', no:'مش هقدر', fCount:'عدد الأفراد', sendWa:'ابعت التأكيد على واتساب',
       ebWish:'من الجميع', hWish:'أمنياتكم للعروسين', fWish:'أمنيتك', phWish:'اكتب كلمة حلوة لمحمد وأمامة', sendWish:'ابعت أمنيتك ✈',
       noWish:'لسه مفيش أمنيات… خليك أول واحد ✨', wOk:'وصلت أمنيتك ❤️', wErr:'اكتب اسمك وأمنيتك', wFail:'حصلت مشكلة، جرّب تاني', wCount:n=>n+' أمنية',
-      bye:'نتمنى لكم رحلة سعيدة', sign:'محمد و أمامة',
+      bye:'نتمنى لكم رحلة سعيدة', sign:'محمد و أمامة', credit:'حقوق التنفيذ لـ', creditName:'زجزاج للدعاية والإعلان والتصميم',
       waYes:(n,c)=>`✈️ تأكيد حضور فرح محمد و أمامة\nالاسم: ${n}\nأكيد جاي 🎉\nعدد الأفراد: ${c}`,
       waNo:n=>`✈️ فرح محمد و أمامة\nالاسم: ${n}\nللأسف مش هقدر أحضر، ألف مبروك ❤️`,
       title:'محمد ✈ أمامة · ٦ يناير ٢٠٢٧'
@@ -403,7 +406,7 @@ footer{padding:64px 0 calc(90px + env(safe-area-inset-bottom));text-align:center
       yes:"✈ I'll be there", no:"Can't make it", fCount:'Number of guests', sendWa:'Confirm via WhatsApp',
       ebWish:'From everyone', hWish:'Wishes', fWish:'Your wish', phWish:'Write a wish for Mohamed & Omama', sendWish:'Send your wish ✈',
       noWish:'No wishes yet… be the first ✨', wOk:'Your wish is on board ❤️', wErr:'Please write your name and wish', wFail:'Something went wrong, try again', wCount:n=>n+(n==1?' wish':' wishes'),
-      bye:'Have a lovely flight', sign:'Mohamed & Omama',
+      bye:'Have a lovely flight', sign:'Mohamed & Omama', credit:'Designed & developed by', creditName:'Zigzag Advertising & Design',
       waYes:(n,c)=>`✈️ RSVP – Mohamed & Omama's wedding\nName: ${n}\nI'll be there 🎉\nGuests: ${c}`,
       waNo:n=>`✈️ Mohamed & Omama's wedding\nName: ${n}\nSorry, I can't make it. Congratulations! ❤️`,
       title:'Mohamed ✈ Omama · 06.01.2027'
